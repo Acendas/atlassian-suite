@@ -1,0 +1,10 @@
+[
+  { "name": "allows_team_search", "type": "frontmatter_contains", "field": "allowed-tools", "value": "teams_search" },
+  { "name": "allows_member_changes", "type": "frontmatter_contains", "field": "allowed-tools", "value": "teams_add_members" },
+  { "name": "allows_issue_update", "type": "frontmatter_contains", "field": "allowed-tools", "value": "jira_update_issue" },
+  { "name": "resolves_name_before_id", "type": "contains", "pattern": "never guess" },
+  { "name": "reports_partial_failures", "type": "contains", "pattern": "failed" },
+  { "name": "batches_at_fifty", "type": "contains", "pattern": "50" },
+  { "name": "clears_with_clear_team", "type": "contains", "pattern": "clear_team" },
+  { "name": "confirms_before_write", "type": "contains", "pattern": "Confirm before any write" }
+]

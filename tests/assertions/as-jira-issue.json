@@ -1,0 +1,62 @@
+[
+  {
+    "name": "allows_jira_get_issue",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_get_issue"
+  },
+  {
+    "name": "server_provides_qmetry_no_extra_tools_needed",
+    "type": "frontmatter_not_contains",
+    "field": "allowed-tools",
+    "value": "qmetry_search_test_cycles",
+    "_comment": "Server-side integration means the skill does not need to call QMetry tools directly"
+  },
+  {
+    "name": "server_provides_qmetry_no_property_lookup_needed",
+    "type": "frontmatter_not_contains",
+    "field": "allowed-tools",
+    "value": "jira_get_issue_property_keys",
+    "_comment": "Server handles entity property check internally"
+  },
+  {
+    "name": "renders_qmetry_from_response_field",
+    "type": "contains",
+    "pattern": "qmetry",
+    "_comment": "Skill must render the qmetry field that comes back in the jira_get_issue response"
+  },
+  {
+    "name": "handles_null_qmetry_gracefully",
+    "type": "contains",
+    "pattern": "null|omit|silently",
+    "_comment": "When qmetry is null (not configured), skip the section without error"
+  },
+  {
+    "name": "shows_linked_cycle_count",
+    "type": "contains",
+    "pattern": "linked_cycle_count|linked.*cycle"
+  },
+  {
+    "name": "confirms_before_write",
+    "type": "contains",
+    "pattern": "(?i)confirm before any write"
+  },
+  {
+    "name": "supports_comment_action",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_add_comment"
+  },
+  {
+    "name": "supports_transition_action",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_transition_issue"
+  },
+  {
+    "name": "supports_worklog_action",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_add_worklog"
+  }
+]

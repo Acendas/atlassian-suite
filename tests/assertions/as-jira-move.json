@@ -1,0 +1,44 @@
+[
+  {
+    "name": "allows_move",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_move_issues"
+  },
+  {
+    "name": "allows_move_status",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_get_move_status"
+  },
+  {
+    "name": "confirms_before_write",
+    "type": "contains",
+    "pattern": "Confirm before any write"
+  },
+  {
+    "name": "warns_keys_change",
+    "type": "contains",
+    "pattern": "keys will change"
+  },
+  {
+    "name": "pending_is_not_moved",
+    "type": "contains",
+    "pattern": "Not finished is not moved"
+  },
+  {
+    "name": "reports_failed_entries",
+    "type": "contains",
+    "pattern": "failed"
+  },
+  {
+    "name": "only_moved_counts",
+    "type": "contains",
+    "pattern": "only when it is in `moved`"
+  },
+  {
+    "name": "epic_children_second_call",
+    "type": "contains",
+    "pattern": "children with `parent="
+  }
+]

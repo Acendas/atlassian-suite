@@ -1,0 +1,94 @@
+[
+  {
+    "name": "allows_credentials_status",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "get_credentials_status"
+  },
+  {
+    "name": "allows_jira_get_issue",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_get_issue"
+  },
+  {
+    "name": "allows_jira_get_issue_property_keys",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_get_issue_property_keys"
+  },
+  {
+    "name": "allows_jira_get_issue_property",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "jira_get_issue_property"
+  },
+  {
+    "name": "allows_search_test_cycles",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "qmetry_search_test_cycles"
+  },
+  {
+    "name": "allows_get_test_cycle",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "qmetry_get_test_cycle"
+  },
+  {
+    "name": "allows_get_test_cycle_test_cases",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "qmetry_get_test_cycle_test_cases",
+    "_comment": "Tier 1: show test cases within a cycle"
+  },
+  {
+    "name": "allows_search_requirements",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "qmetry_search_requirements",
+    "_comment": "Tier 1: requirements traceability — which Jira issues have coverage"
+  },
+  {
+    "name": "has_preflight_check",
+    "type": "contains",
+    "pattern": "qmetry\\.configured"
+  },
+  {
+    "name": "routes_to_init_when_unconfigured",
+    "type": "contains",
+    "pattern": "/atlassian-suite:init"
+  },
+  {
+    "name": "documents_project_id_identity",
+    "type": "contains",
+    "pattern": "Jira project ID.*QMetry project ID|QMetry project ID.*Jira project ID",
+    "dotall": false
+  },
+  {
+    "name": "uses_fields_project_id",
+    "type": "contains",
+    "pattern": "fields\\.project\\.id"
+  },
+  {
+    "name": "checks_testcycle_panel_property",
+    "type": "contains",
+    "pattern": "testcycle-execution-panel"
+  },
+  {
+    "name": "offers_test_cases_in_cycle_drill_down",
+    "type": "contains",
+    "pattern": "qmetry_get_test_cycle_test_cases"
+  },
+  {
+    "name": "offers_requirements_traceability_drill_down",
+    "type": "contains",
+    "pattern": "qmetry_search_requirements|traceability"
+  },
+  {
+    "name": "no_bad_search_requirements_project_id_arg",
+    "type": "not_contains",
+    "pattern": "qmetry_search_requirements\\s*\\([^)]*project_id",
+    "_comment": "Regression guard: qmetry_search_requirements keys off the Jira issue key only — it has no project_id parameter."
+  }
+]

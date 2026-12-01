@@ -1,0 +1,27 @@
+{
+  "name": "atlassian-suite",
+  "version": "0.13.0",
+  "description": "Acendas Atlassian Suite — unified Jira Cloud, Confluence Cloud, Bitbucket Cloud, and QMetry Test Management integration for Claude Code. Jira + Confluence + Bitbucket + QMetry tools, workflow skills, and a multi-scanner PR review pipeline.",
+  "author": {
+    "name": "Acendas",
+    "email": "info@acendas.ca"
+  },
+  "homepage": "https://github.com/Acendas/atlassian-suite",
+  "repository": "https://github.com/Acendas/atlassian-suite",
+  "license": "MIT",
+  "keywords": [
+    "atlassian",
+    "jira",
+    "confluence",
+    "bitbucket",
+    "qmetry",
+    "test-management",
+    "acendas",
+    "mcp",
+    "workflow",
+    "code-review",
+    "pr-review",
+    "sprint",
+    "release-notes"
+  ]
+}

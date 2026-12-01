@@ -1,0 +1,119 @@
+[
+  {
+    "name": "allows_preflight",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "confluence_publish_preflight"
+  },
+  {
+    "name": "allows_publish_page",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "confluence_publish_page"
+  },
+  {
+    "name": "allows_markdown_to_storage",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "confluence_markdown_to_storage"
+  },
+  {
+    "name": "allows_sync_attachments",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "confluence_sync_attachments"
+  },
+  {
+    "name": "allows_restore_version_for_rollback",
+    "_comment": "Verification can report damage after the write; without the rollback tool the skill can detect a regression it cannot undo.",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "confluence_restore_version"
+  },
+  {
+    "name": "does_not_allow_update_page",
+    "_comment": "update_page is the destructive full-body replace this skill exists to avoid. Granting it would let the model fall back to the exact call that orphans inline comments.",
+    "type": "frontmatter_not_contains",
+    "field": "allowed-tools",
+    "value": "confluence_update_page"
+  },
+  {
+    "name": "warns_against_body_markdown_adf_path",
+    "_comment": "body_markdown renders via ADF, which drops macro bodies and breaks image refs.",
+    "type": "contains",
+    "pattern": "body_markdown"
+  },
+  {
+    "name": "explains_dangling_comment_mechanism",
+    "type": "contains",
+    "pattern": "dangling"
+  },
+  {
+    "name": "names_the_inline_comment_marker",
+    "type": "contains",
+    "pattern": "ac:inline-comment-marker"
+  },
+  {
+    "name": "requires_preflight_before_publish",
+    "type": "contains",
+    "pattern": "[Pp]reflight"
+  },
+  {
+    "name": "documents_zero_indexed_diagram_naming",
+    "type": "contains",
+    "pattern": "zero-indexed|<n>\\.svg|-0\\.svg"
+  },
+  {
+    "name": "requires_rendering_at_risk_anchors_before_asking",
+    "type": "contains",
+    "pattern": "[Rr]ender the result in chat|render.*before asking|before asking anything"
+  },
+  {
+    "name": "handles_failed_verification",
+    "type": "contains",
+    "pattern": "verification\\.ok|restore_version"
+  },
+  {
+    "name": "stops_batch_on_first_failure",
+    "type": "contains",
+    "pattern": "[Ss]top the run on the first failed verification|one, verify, then continue"
+  },
+  {
+    "name": "allows_render_mermaid",
+    "type": "frontmatter_contains",
+    "field": "allowed-tools",
+    "value": "confluence_render_mermaid"
+  },
+  {
+    "name": "states_diagrams_render_automatically",
+    "type": "contains",
+    "pattern": "render(ed)? automatically|rendered to SVG"
+  },
+  {
+    "name": "names_the_local_cli_backend",
+    "_comment": "The renderer is detected, not bundled \u2014 users need to know what to install.",
+    "type": "contains",
+    "pattern": "mmdc|mermaid-cli"
+  },
+  {
+    "name": "names_the_self_hosted_endpoint_env",
+    "type": "contains",
+    "pattern": "MERMAID_RENDER_URL"
+  },
+  {
+    "name": "states_no_third_party_by_default",
+    "_comment": "Diagram sources are internal architecture; silently POSTing them off-box is a disclosure, not a fallback.",
+    "type": "contains",
+    "pattern": "never.*third-party|third-party service you haven't named"
+  },
+  {
+    "name": "states_publish_refuses_on_render_failure",
+    "type": "contains",
+    "pattern": "[Pp]ublish refuses|accept_diagram_failure"
+  },
+  {
+    "name": "documents_pre_rendered_escape_hatch",
+    "type": "contains",
+    "pattern": "render_diagrams: false"
+  }
+]
