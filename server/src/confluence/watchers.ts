@@ -22,8 +22,9 @@ export function registerWatcherTools(server: FastMCP, opts: WatcherOpts): void {
     execute: async (args: { page_id: string }) =>
       safeConfluence(async () => {
         ensureWritable(opts.readOnly);
-        // v1 endpoint: PUT /user/watch/content/{id} (no body)
-        await confluenceV1().put<unknown>(
+        // v1 endpoint: POST /user/watch/content/{id} (no body). PUT answers
+        // 405 (probed live 2026-12-14); the spec lists GET, POST, DELETE.
+        await confluenceV1().post<unknown>(
           `/user/watch/content/${encodeURIComponent(args.page_id)}`,
         );
         return { watching: args.page_id };
@@ -54,7 +55,7 @@ export function registerWatcherTools(server: FastMCP, opts: WatcherOpts): void {
     execute: async (args: { space_key: string }) =>
       safeConfluence(async () => {
         ensureWritable(opts.readOnly);
-        await confluenceV1().put<unknown>(
+        await confluenceV1().post<unknown>(
           `/user/watch/space/${encodeURIComponent(args.space_key)}`,
         );
         return { watching_space: args.space_key };

@@ -164768,8 +164768,10 @@ function registerPageTools(server, opts) {
     execute: async (args) => safeConfluence(async () => {
       const fetchVersion = async (n) => {
         const v = await confluenceV2().get(
-          `/pages/${encodeURIComponent(args.page_id)}/versions/${n}`,
-          { "body-format": "atlas_doc_format" }
+          // ?version=N on the page itself: /versions/N has no body, so
+          // the diff used to compare two empty strings.
+          `/pages/${encodeURIComponent(args.page_id)}`,
+          { version: n, "body-format": "atlas_doc_format" }
         );
         const adfStr = v.body?.atlas_doc_format?.value;
         if (!adfStr) return "";
@@ -171738,7 +171740,7 @@ function registerAttachmentTools(server, opts) {
 
 // src/confluence/users.ts
 async function cqlSingleUser(cql) {
-  const res = await confluenceV1().get("/search", {
+  const res = await confluenceV1().get("/search/user", {
     cql,
     limit: 1
   });
@@ -171747,7 +171749,7 @@ async function cqlSingleUser(cql) {
 function registerUserTools2(server) {
   server.addTool({
     name: "confluence_get_current_user",
-    description: "Get the currently authenticated user \u2014 a real whoami that returns {accountId, displayName, email}. Useful for 'assign to me' flows and for verifying the configured token. Uses v1 CQL `user = currentUser()`; requires `search:confluence` classic scope.",
+    description: "Get the currently authenticated user \u2014 a real whoami that returns {accountId, displayName, email}. Useful for 'assign to me' flows and for verifying the configured token. Uses v1 CQL `user = currentUser()`; goes through v1 `/search/user`.",
     parameters: external_exports4.object({}),
     execute: async () => safeConfluence(async () => {
       const user = await cqlSingleUser("type = user AND user = currentUser()");
@@ -171761,7 +171763,7 @@ function registerUserTools2(server) {
   });
   server.addTool({
     name: "confluence_get_user",
-    description: 'Get a Confluence user by accountId. Returns a UserProjection, or throws if not found. Uses v1 CQL `user.accountid = "..."`; requires `search:confluence` classic scope.',
+    description: 'Get a Confluence user by accountId. Returns a UserProjection, or throws if not found. Uses v1 CQL `user.accountid = "..."`; goes through v1 `/search/user`.',
     parameters: external_exports4.object({
       account_id: external_exports4.string().describe("Atlassian accountId (e.g. '712020:abc-...')")
     }),
@@ -171778,7 +171780,7 @@ function registerUserTools2(server) {
   });
   server.addTool({
     name: "confluence_search_user",
-    description: "Search Confluence users by display-name substring via v1 CQL. Results are search entries with each user nested at `results[i].user`. Email search is NOT supported via CQL \u2014 only `user.fullname` accepts the `~` operator. For exact accountId lookup, use confluence_get_user. Requires `search:confluence` classic scope.",
+    description: "Search Confluence users by display-name substring via v1 CQL. Results are search entries with each user nested at `results[i].user`. Email search is NOT supported via CQL \u2014 only `user.fullname` accepts the `~` operator. For exact accountId lookup, use confluence_get_user. Goes through v1 `/search/user`.",
     parameters: external_exports4.object({
       query: external_exports4.string(),
       limit: external_exports4.number().int().min(1).max(50).default(10)
@@ -171786,7 +171788,7 @@ function registerUserTools2(server) {
     execute: async (args) => safeConfluence(() => {
       const q = args.query.replace(/"/g, '\\"');
       const cql = `type = user AND user.fullname ~ "${q}"`;
-      return confluenceV1().get("/search", { cql, limit: args.limit });
+      return confluenceV1().get("/search/user", { cql, limit: args.limit });
     })
   });
 }
@@ -171825,7 +171827,7 @@ function registerWatcherTools(server, opts) {
     parameters: external_exports4.object({ page_id: external_exports4.string() }),
     execute: async (args) => safeConfluence(async () => {
       ensureWritable3(opts.readOnly);
-      await confluenceV1().put(
+      await confluenceV1().post(
         `/user/watch/content/${encodeURIComponent(args.page_id)}`
       );
       return { watching: args.page_id };
@@ -171851,7 +171853,7 @@ function registerWatcherTools(server, opts) {
     }),
     execute: async (args) => safeConfluence(async () => {
       ensureWritable3(opts.readOnly);
-      await confluenceV1().put(
+      await confluenceV1().post(
         `/user/watch/space/${encodeURIComponent(args.space_key)}`
       );
       return { watching_space: args.space_key };
@@ -172075,7 +172077,7 @@ function registerPropertyTools(server, opts) {
 function registerVersionTools(server, opts) {
   server.addTool({
     name: "confluence_restore_version",
-    description: "Restore a Confluence page to a prior version. Fetches the historical body and writes it as a NEW version on top of current \u2014 the old versions remain in history. Requires `write:confluence-content` (classic) because the v2 restore endpoint does not exist.",
+    description: "Restore a Confluence page to a prior version. Fetches the historical body and writes it as a NEW version on top of current \u2014 the old versions remain in history. v2-backed; a scoped token needs granular `read:page:confluence` and `write:page:confluence`.",
     parameters: external_exports4.object({
       page_id: external_exports4.string(),
       target_version: external_exports4.number().int().positive().describe("Version to restore (from confluence_get_page_history)"),
@@ -172084,8 +172086,8 @@ function registerVersionTools(server, opts) {
     execute: async (args) => safeConfluence(async () => {
       ensureWritable3(opts.readOnly);
       const historical = await confluenceV2().get(
-        `/pages/${encodeURIComponent(args.page_id)}/versions/${args.target_version}`,
-        { "body-format": "storage" }
+        `/pages/${encodeURIComponent(args.page_id)}`,
+        { version: args.target_version, "body-format": "storage" }
       );
       const storage = historical.body?.storage?.value;
       if (typeof storage !== "string") {
@@ -172096,17 +172098,17 @@ function registerVersionTools(server, opts) {
       const current = await confluenceV2().get(`/pages/${encodeURIComponent(args.page_id)}`);
       const currentVersion = current.version?.number ?? 1;
       const title = historical.title ?? current.title ?? "";
-      const raw2 = await confluenceV1().put(
-        `/content/${encodeURIComponent(args.page_id)}`,
+      const raw2 = await confluenceV2().put(
+        `/pages/${encodeURIComponent(args.page_id)}`,
         {
           id: args.page_id,
-          type: "page",
+          status: "current",
           title,
+          body: { representation: "storage", value: storage },
           version: {
             number: currentVersion + 1,
             message: args.message ?? `Restored from version ${args.target_version}`
-          },
-          body: { storage: { value: storage, representation: "storage" } }
+          }
         }
       );
       return toPageProjection(raw2);

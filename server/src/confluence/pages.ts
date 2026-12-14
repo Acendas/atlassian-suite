@@ -496,8 +496,10 @@ export function registerPageTools(server: FastMCP, opts: PageOpts): void {
       safeConfluence(async () => {
         const fetchVersion = async (n: number): Promise<string> => {
           const v = await confluenceV2().get<{ body?: { atlas_doc_format?: { value?: string } } }>(
-            `/pages/${encodeURIComponent(args.page_id)}/versions/${n}`,
-            { "body-format": "atlas_doc_format" },
+            // ?version=N on the page itself: /versions/N has no body, so
+            // the diff used to compare two empty strings.
+            `/pages/${encodeURIComponent(args.page_id)}`,
+            { version: n, "body-format": "atlas_doc_format" },
           );
           const adfStr = v.body?.atlas_doc_format?.value;
           if (!adfStr) return "";

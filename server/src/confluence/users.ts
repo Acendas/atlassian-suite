@@ -1,16 +1,19 @@
-// Confluence users — all tools use v1 CQL search.
+// Confluence users — all tools use v1 user search (CQL).
 //
-// The /rest/api/user/* and /api/v2/users/* direct-lookup endpoints reject
-// both granular `read:user:confluence` and classic `read:confluence-user`
-// on scoped API tokens in our testing (April 2026). The only working path
-// for user data on a scoped token is CQL search via /rest/api/search,
-// which requires `search:confluence` classic scope.
+// Endpoint: GET /rest/api/search/user. Atlassian's spec says the general
+// GET /rest/api/search "no longer support[s] user-specific fields like
+// `user`, `user.fullname`, `user.accountid`" (deprecation-notice-search-api)
+// and that /search/user is the one that does. Both still answered on
+// 2026-12-14 with the same `results[i].user` shape; these tools used the
+// general one until then. Do not move them back.
 //
-// CQL happily supports `user = currentUser()` for whoami and
-// `user.accountid = "..."` for id lookup, and returns the exact same user
-// fields (accountId, email, publicName, profilePicture) that the direct
-// endpoints would have returned. So we standardize on CQL for all three
-// tools — no scope fragmentation, no endpoint drift.
+// The /rest/api/user/* direct-lookup endpoints rejected scoped API tokens
+// in our testing (April 2026), and v2 has no user lookup beyond
+// POST /users-bulk, so CQL stays the one path for all three tools.
+//
+// CQL supports `user = currentUser()` for whoami and
+// `user.accountid = "..."` for id lookup, and returns accountId, email,
+// publicName and profilePicture.
 
 import { z } from "zod";
 import type { FastMCP } from "fastmcp";
@@ -22,7 +25,7 @@ interface CqlUserResult {
 }
 
 async function cqlSingleUser(cql: string): Promise<unknown | null> {
-  const res = await confluenceV1().get<CqlUserResult>("/search", {
+  const res = await confluenceV1().get<CqlUserResult>("/search/user", {
     cql,
     limit: 1,
   });
@@ -35,7 +38,7 @@ export function registerUserTools(server: FastMCP): void {
   server.addTool({
     name: "confluence_get_current_user",
     description:
-      "Get the currently authenticated user — a real whoami that returns {accountId, displayName, email}. Useful for 'assign to me' flows and for verifying the configured token. Uses v1 CQL `user = currentUser()`; requires `search:confluence` classic scope.",
+      "Get the currently authenticated user — a real whoami that returns {accountId, displayName, email}. Useful for 'assign to me' flows and for verifying the configured token. Uses v1 CQL `user = currentUser()`; goes through v1 `/search/user`.",
     parameters: z.object({}),
     execute: async () =>
       safeConfluence(async () => {
@@ -54,7 +57,7 @@ export function registerUserTools(server: FastMCP): void {
   server.addTool({
     name: "confluence_get_user",
     description:
-      "Get a Confluence user by accountId. Returns a UserProjection, or throws if not found. Uses v1 CQL `user.accountid = \"...\"`; requires `search:confluence` classic scope.",
+      "Get a Confluence user by accountId. Returns a UserProjection, or throws if not found. Uses v1 CQL `user.accountid = \"...\"`; goes through v1 `/search/user`.",
     parameters: z.object({
       account_id: z.string().describe("Atlassian accountId (e.g. '712020:abc-...')"),
     }),
@@ -78,7 +81,7 @@ export function registerUserTools(server: FastMCP): void {
   server.addTool({
     name: "confluence_search_user",
     description:
-      "Search Confluence users by display-name substring via v1 CQL. Results are search entries with each user nested at `results[i].user`. Email search is NOT supported via CQL — only `user.fullname` accepts the `~` operator. For exact accountId lookup, use confluence_get_user. Requires `search:confluence` classic scope.",
+      "Search Confluence users by display-name substring via v1 CQL. Results are search entries with each user nested at `results[i].user`. Email search is NOT supported via CQL — only `user.fullname` accepts the `~` operator. For exact accountId lookup, use confluence_get_user. Goes through v1 `/search/user`.",
     parameters: z.object({
       query: z.string(),
       limit: z.number().int().min(1).max(50).default(10),
@@ -87,7 +90,7 @@ export function registerUserTools(server: FastMCP): void {
       safeConfluence(() => {
         const q = args.query.replace(/"/g, '\\"');
         const cql = `type = user AND user.fullname ~ "${q}"`;
-        return confluenceV1().get("/search", { cql, limit: args.limit });
+        return confluenceV1().get("/search/user", { cql, limit: args.limit });
       }),
   });
 }

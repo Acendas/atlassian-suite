@@ -23,8 +23,8 @@
     "pattern": "nothing is deleted|new version|writes it as"
   },
   {
-    "name": "documents_restore_is_v1",
+    "name": "documents_restore_is_v2",
     "type": "contains",
-    "pattern": "v1|classic|write:confluence-content"
+    "pattern": "v2-backed.*write:page:confluence"
   }
 ]

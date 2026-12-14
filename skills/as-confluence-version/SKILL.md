@@ -33,6 +33,6 @@ Inspect version history and restore prior versions. Useful for recovering from a
 
 ## Notes
 
-- `restore` is v1-backed (Atlassian v2 has no restore endpoint). Requires classic `write:confluence-content`.
+- `restore` is v2-backed (reads the old version, writes it back with the page update call). A scoped token needs granular `read:page:confluence` and `write:page:confluence`.
 - Very old versions may have no retrievable storage body — if so the tool returns a clear error. In that case, use `diff` to see what was in the old version at a metadata level.
 - Restore increments the version counter — if you restored version 3 when the page was at version 10, the restored content becomes version 11. Versions 1-10 are still present in history.

@@ -2,8 +2,13 @@
 //
 // Both are thin createAtlassianHttp wrappers. v2 is the primary surface
 // (modern REST, granular scopes). v1 is kept for operations v2 lacks:
-// CQL search, attachment upload, label add/remove, page copy, page move,
-// watch/unwatch, version restore.
+// CQL search (user CQL only through /search/user), attachment upload, label add/remove, page copy, page move,
+// watch/unwatch, long-task status. None of these is marked deprecated in
+// Atlassian's v1 spec (checked 2026-12-14) and none has a v2 equivalent.
+// Never add a call to a v1 path that RFC-19 deprecated (GET/PUT/POST
+// /content, /content/{id}/label GET, /space, child lists): those carry
+// a removal warning header, and one outside report says they answer 410
+// Gone for OAuth tokens on the gateway.
 //
 // Gateway URL notes:
 //   cfg.baseUrl = https://api.atlassian.com/ex/confluence/{cloudId}/wiki
